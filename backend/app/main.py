@@ -18,6 +18,7 @@ from app.api.routes_movement import router as movement_router
 from app.api.routes_refresh import router as refresh_router
 from app.api.routes_sales_summary import router as sales_summary_router
 from app.api.routes_stock import router as stock_router
+from app.api.routes_item_rationalisation import router as item_rationalisation_router
 from app.api.copilot_swagger import COPILOT_SWAGGER
 from app.core.config import settings
 from app.services.scheduler_service import start_scheduler, stop_scheduler
@@ -46,6 +47,10 @@ OPENAPI_TAGS = [
     {
         "name": "Stock",
         "description": "Current stock levels, orders outstanding, and shipment status.",
+    },
+    {
+        "name": "Item Rationalisation",
+        "description": "Searchable, filterable item classifications, duplicate candidates, and migration exports.",
     },
     {
         "name": "Targets",
@@ -117,6 +122,7 @@ app.include_router(sales_summary_router)
 app.include_router(customer_movement_router)
 app.include_router(movement_router)
 app.include_router(stock_router)
+app.include_router(item_rationalisation_router)
 app.include_router(ai_router)
 app.include_router(targets_router)
 app.include_router(copilot_router)

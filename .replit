@@ -45,7 +45,7 @@ outputType = "webview"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "cd /home/runner/workspace/frontend && PORT=5000 BASE_PATH=/ /home/runner/workspace/node_modules/.bin/vite --config vite.config.ts --host 0.0.0.0"
+args = "cd /home/runner/workspace/frontend && PORT=5000 BASE_PATH=/ /home/runner/workspace/frontend/node_modules/.bin/vite --config vite.config.ts --host 0.0.0.0"
 waitForPort = 5000
 
 [agent]

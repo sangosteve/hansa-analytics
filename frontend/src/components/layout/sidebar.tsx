@@ -3,6 +3,7 @@ import {
   Analytics01Icon,
   ChartHistogramIcon,
   ChartLineData01Icon,
+  Package01Icon,
   Settings01Icon,
   ArrowLeft01Icon,
   ArrowRight01Icon,
@@ -15,6 +16,7 @@ import { useTheme } from "@/lib/theme-context";
 const NAV_ITEMS = [
   { path: "/",         label: "Sales Dashboard",    icon: Analytics01Icon },
   { path: "/movement", label: "Movement Analytics", icon: ChartLineData01Icon },
+  { path: "/item-rationalisation", label: "Item Rationalisation", icon: Package01Icon },
   { path: "/settings", label: "Settings",           icon: Settings01Icon },
 ];
 

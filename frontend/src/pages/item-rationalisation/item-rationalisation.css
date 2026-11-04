@@ -1,0 +1,120 @@
+.ir-page {
+  color: var(--foreground);
+  background: var(--background);
+}
+
+/* This page sits inside the dashboard theme; legacy utility color names are
+   intentionally mapped back to the active app tokens in both color modes. */
+.ir-page [class~="bg-white"],
+.ir-page [class~="bg-[#fbfcfb]"],
+.ir-page [class~="bg-[#fbfcfb]/95"],
+.ir-page [class~="bg-white/75"] {
+  background-color: var(--card) !important;
+}
+
+.ir-page [class~="bg-[#f4f6f4]"],
+.ir-page [class~="bg-[#f6f8f7]"],
+.ir-page [class~="bg-[#edf3f1]"],
+.ir-page [class~="bg-slate-50"],
+.ir-page [class~="bg-slate-100"] {
+  background-color: var(--muted) !important;
+}
+
+.ir-page [class~="bg-slate-200"] {
+  background-color: var(--border) !important;
+}
+
+.ir-page [class~="bg-[#164f49]"],
+.ir-page [class~="bg-teal-700"] {
+  background-color: var(--primary) !important;
+}
+
+.ir-page [class~="hover:bg-[#103f3a]"]:hover {
+  background-color: var(--primary) !important;
+}
+
+.ir-page [class~="hover:bg-teal-50"]:hover {
+  background-color: var(--accent) !important;
+}
+
+.ir-page [class~="bg-[#e8f1ef]"],
+.ir-page [class~="bg-teal-50"] {
+  background-color: color-mix(in srgb, var(--primary) 10%, var(--card)) !important;
+}
+
+.ir-page [class~="bg-slate-950/25"] {
+  background-color: color-mix(in srgb, var(--foreground) 25%, transparent) !important;
+}
+
+.ir-page [class~="text-white"] {
+  color: var(--primary-foreground) !important;
+}
+
+.ir-page [class~="text-slate-900"],
+.ir-page [class~="text-slate-800"],
+.ir-page [class~="text-slate-700"] {
+  color: var(--foreground) !important;
+}
+
+.ir-page [class~="text-slate-600"],
+.ir-page [class~="text-slate-500"],
+.ir-page [class~="text-slate-400"],
+.ir-page [class~="text-slate-300"] {
+  color: var(--muted-foreground) !important;
+}
+
+.ir-page [class~="text-teal-900"],
+.ir-page [class~="text-teal-800"],
+.ir-page [class~="text-teal-700"] {
+  color: var(--primary) !important;
+}
+
+.ir-page [class~="border-slate-200"],
+.ir-page [class~="border-slate-100"],
+.ir-page [class~="border-white/80"] {
+  border-color: var(--border) !important;
+}
+
+.ir-page [class~="border-teal-200"],
+.ir-page [class~="border-teal-700"] {
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--border)) !important;
+}
+
+.ir-page [class~="ring-teal-700/10"] {
+  --tw-ring-color: color-mix(in srgb, var(--ring) 10%, transparent) !important;
+}
+
+.ir-page [class~="hover:bg-white"]:hover,
+.ir-page [class~="hover:bg-slate-100"]:hover {
+  background-color: var(--accent) !important;
+}
+
+.ir-page [class~="hover:text-slate-800"]:hover,
+.ir-page [class~="hover:text-slate-900"]:hover,
+.ir-page [class~="hover:text-teal-800"]:hover {
+  color: var(--foreground) !important;
+}
+
+.ir-page [class~="bg-amber-50"],
+.ir-page [class~="bg-amber-50/70"],
+.ir-page [class~="bg-amber-100"],
+.ir-page [class~="bg-amber-950/50"] {
+  background-color: color-mix(in srgb, var(--chart-3) 14%, var(--card)) !important;
+}
+
+.ir-page [class~="text-amber-900"],
+.ir-page [class~="text-amber-200"] {
+  color: var(--foreground) !important;
+}
+
+.ir-page [class~="border-amber-200"],
+.ir-page [class~="border-amber-300"],
+.ir-page [class~="border-amber-400"],
+.ir-page [class~="border-amber-900"] {
+  border-color: color-mix(in srgb, var(--chart-3) 35%, var(--border)) !important;
+}
+
+.dark .ir-page [class~="bg-white/15"] {
+  background-color: color-mix(in srgb, var(--primary-foreground) 15%, transparent) !important;
+}
+

@@ -37,6 +37,7 @@ const ALL_VALUES = COMPANY_OPTIONS.map((c) => c.value);
 const PAGE_TITLES: Record<string, string> = {
   "/":         "Sales Dashboard",
   "/movement": "Movement Analytics",
+  "/item-rationalisation": "Item Rationalisation",
   "/settings": "Settings",
 };
 
@@ -290,6 +291,7 @@ export default function TopBar({ onMobileMenuToggle }: { onMobileMenuToggle?: ()
   }
 
   const pageTitle = PAGE_TITLES[location] ?? "Hansa Analytics";
+  const isItemRationalisation = location === "/item-rationalisation";
 
   return (
     <>
@@ -311,31 +313,33 @@ export default function TopBar({ onMobileMenuToggle }: { onMobileMenuToggle?: ()
 
         {/* ── Desktop controls (hidden on mobile) ── */}
         <div className="hidden md:flex items-center gap-3 flex-shrink-0">
-          <DateRangePicker />
+          {!isItemRationalisation && <DateRangePicker />}
 
-          <div className="h-6 w-px bg-border/60" />
+          {!isItemRationalisation && <div className="h-6 w-px bg-border/60" />}
 
           {/* Sale Type */}
-          <div className="flex items-center rounded-lg border border-border bg-secondary overflow-hidden h-8">
-            {SCOPE_OPTIONS.map((opt, i) => (
-              <button
-                key={opt.value}
-                onClick={() => setSaleScope(opt.value as SaleScope)}
-                className={`
-                  px-3 h-full text-xs font-medium transition-colors cursor-pointer
-                  ${i < SCOPE_OPTIONS.length - 1 ? "border-r border-border" : ""}
-                  ${saleScope === opt.value
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:text-foreground hover:bg-accent/30"
-                  }
-                `}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
+          {!isItemRationalisation && (
+            <div className="flex items-center rounded-lg border border-border bg-secondary overflow-hidden h-8">
+              {SCOPE_OPTIONS.map((opt, i) => (
+                <button
+                  key={opt.value}
+                  onClick={() => setSaleScope(opt.value as SaleScope)}
+                  className={`
+                    px-3 h-full text-xs font-medium transition-colors cursor-pointer
+                    ${i < SCOPE_OPTIONS.length - 1 ? "border-r border-border" : ""}
+                    ${saleScope === opt.value
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground hover:bg-accent/30"
+                    }
+                  `}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          )}
 
-          <div className="h-6 w-px bg-border/60" />
+          {!isItemRationalisation && <div className="h-6 w-px bg-border/60" />}
 
           {/* Company */}
           <Popover open={companyOpen} onOpenChange={setCompanyOpen}>
@@ -428,29 +432,31 @@ export default function TopBar({ onMobileMenuToggle }: { onMobileMenuToggle?: ()
             <SheetTitle className="text-sm">Filters</SheetTitle>
           </SheetHeader>
           <div className="mt-6 space-y-6">
-            <DateRangePicker compact />
+            {!isItemRationalisation && <DateRangePicker compact />}
 
-            <div className="space-y-2">
-              <p className="text-xs font-semibold text-foreground">Sale Type</p>
-              <div className="flex rounded-lg border border-border bg-secondary overflow-hidden">
-                {SCOPE_OPTIONS.map((opt, i) => (
-                  <button
-                    key={opt.value}
-                    onClick={() => setSaleScope(opt.value as SaleScope)}
-                    className={`
-                      flex-1 py-2 text-xs font-medium transition-colors
-                      ${i < SCOPE_OPTIONS.length - 1 ? "border-r border-border" : ""}
-                      ${saleScope === opt.value
-                        ? "bg-primary text-primary-foreground"
-                        : "text-muted-foreground hover:text-foreground"
-                      }
-                    `}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
+            {!isItemRationalisation && (
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-foreground">Sale Type</p>
+                <div className="flex rounded-lg border border-border bg-secondary overflow-hidden">
+                  {SCOPE_OPTIONS.map((opt, i) => (
+                    <button
+                      key={opt.value}
+                      onClick={() => setSaleScope(opt.value as SaleScope)}
+                      className={`
+                        flex-1 py-2 text-xs font-medium transition-colors
+                        ${i < SCOPE_OPTIONS.length - 1 ? "border-r border-border" : ""}
+                        ${saleScope === opt.value
+                          ? "bg-primary text-primary-foreground"
+                          : "text-muted-foreground hover:text-foreground"
+                        }
+                      `}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="space-y-2">
               <p className="text-xs font-semibold text-foreground">Company</p>
