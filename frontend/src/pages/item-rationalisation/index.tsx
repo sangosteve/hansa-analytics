@@ -35,6 +35,7 @@ type ItemResponseWithCoverage = ItemRationalisationResponse & {
 };
 
 const PAGE_SIZES = [10, 25, 50, 100, 200];
+const UNGROUPED_ITEM_GROUP_FILTER = "__ungrouped__";
 const CLASSIFICATIONS = ["Active", "Low Frequency", "Once-Off", "Buyout Candidate", "Dormant", "Potentially Obsolete", "No Sales History", "Stock Only"];
 const RECOMMENDATIONS = ["RETAIN", "REVIEW", "MERGE", "EXCLUDE", "HOLD", "INVESTIGATE"];
 const EXPORT_OPTIONS = [
@@ -424,7 +425,7 @@ export default function ItemRationalisationPage() {
               <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">Item code or description</span>
               <span className="relative"><Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" /><input data-testid="input-item-search" value={searchInput} onChange={(event) => { setSearchInput(event.target.value); setPage(1); }} placeholder="Search item records…" className="h-9 w-full rounded-md border border-slate-200 bg-[#fbfcfb] pl-8 pr-3 text-xs outline-none placeholder:text-slate-400 focus:border-teal-700 focus:ring-2 focus:ring-teal-700/10" /></span>
             </label>
-            <SelectField label="Item group" value={group} onChange={selectFilter(setGroup)} testId="select-item-group" options={[{ value: "", label: "All groups" }, ...groups.map((itemGroup) => ({ value: itemGroup.code, label: `${itemGroup.code} · ${itemGroup.name}` }))]} />
+            <SelectField label="Item group" value={group} onChange={selectFilter(setGroup)} testId="select-item-group" options={[{ value: "", label: "All groups" }, ...groups.map((itemGroup) => ({ value: itemGroup.code || UNGROUPED_ITEM_GROUP_FILTER, label: itemGroup.code ? `${itemGroup.code} · ${itemGroup.name}` : `Unassigned · ${itemGroup.name}` }))]} />
             <SelectField label="Classification" value={classification} onChange={selectFilter(setClassification)} testId="select-classification" options={[{ value: "", label: "All classifications" }, ...CLASSIFICATIONS.map((value) => ({ value, label: value }))]} />
             <SelectField label="Recommendation" value={recommendation} onChange={selectFilter(setRecommendation)} testId="select-recommendation" options={[{ value: "", label: "All recommendations" }, ...RECOMMENDATIONS.map((value) => ({ value, label: value }))]} />
             <SelectField label="Stock" value={stockFilter} onChange={selectFilter(setStockFilter)} testId="select-stock-filter" options={[{ value: "", label: "Any stock status" }, { value: "available", label: "Available" }, { value: "zero", label: "Zero stock" }, { value: "commitments", label: "Open commitments" }]} />

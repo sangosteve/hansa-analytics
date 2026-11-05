@@ -30,6 +30,7 @@ COMPANY_LABELS = {
 _DUPLICATE_CACHE: dict[str, Any] = {"key": None, "at": 0.0, "pairs": []}
 _DUPLICATE_LOCK = threading.Lock()
 _MAX_TOKEN_DOCUMENT_FREQUENCY = 40
+_UNGROUPED_ITEM_GROUP_FILTER = "__ungrouped__"
 _TOKEN_STOP_WORDS = {
     "AND", "THE", "WITH", "FOR", "FROM", "TO", "OF", "IN", "ON", "BY",
     "EACH", "SET", "PACK", "PCS", "PIECE", "PIECES",
@@ -779,7 +780,10 @@ def filter_and_sort_items(
             row.get("item_description") or "",
         )).casefold():
             continue
-        if item_group and (row.get("item_group_code") or "") != item_group:
+        if item_group == _UNGROUPED_ITEM_GROUP_FILTER:
+            if row.get("item_group_code"):
+                continue
+        elif item_group and (row.get("item_group_code") or "") != item_group:
             continue
         if classification and classification not in row.get("classification_flags", []):
             continue

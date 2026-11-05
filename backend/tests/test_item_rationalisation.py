@@ -6,6 +6,7 @@ import zipfile
 from app.api.routes_item_rationalisation import _xlsx_bytes
 from app.services.item_rationalisation_service import (
     classify_item,
+    filter_and_sort_items,
     normalize_description,
     score_duplicate_pair,
 )
@@ -99,6 +100,16 @@ class ItemRationalisationTests(unittest.TestCase):
         }, reference_date=date(2026, 11, 4))
 
         self.assertEqual(result["migration_recommendation"], "HOLD")
+
+    def test_ungrouped_filter_does_not_match_named_item_groups(self):
+        rows = [
+            {"item_code": "ITEM-001", "item_group_code": None},
+            {"item_code": "ITEM-002", "item_group_code": "PIPE"},
+        ]
+
+        result = filter_and_sort_items(rows, item_group="__ungrouped__")
+
+        self.assertEqual([row["item_code"] for row in result], ["ITEM-001"])
 
     def test_excel_export_is_a_valid_workbook_with_filter_and_freeze_pane(self):
         data = _xlsx_bytes([
