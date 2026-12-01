@@ -12,7 +12,7 @@ from sqlalchemy import text
 from app.core.filters import build_company_filter, build_scope_sql
 from app.db.database import get_db
 
-router = APIRouter(prefix="/api/movement", tags=["movement"])
+router = APIRouter(prefix="/api/movement", tags=["Movement Analytics"])
 
 
 def _resolve(company_nos, company_no):
@@ -374,9 +374,196 @@ def movement_summary(
             (SELECT COUNT(*) FROM grp WHERE p3m > 0 AND (t3m - p3m) / NULLIF(p3m,0) > 0.15)  AS growing_groups,
             (SELECT COUNT(*) FROM grp WHERE t3m = 0) AS dead_groups,
             (SELECT COUNT(*) FROM grp WHERE p3m > 0 AND (t3m - p3m) / NULLIF(p3m,0) < -0.15) AS declining_groups,
+            (SELECT COUNT(*) FROM cust WHERE t3m > 0) AS active_customers,
             (SELECT COUNT(*) FROM cust WHERE t3m = 0 AND days_since > 60) AS stopped_customers,
             (SELECT COUNT(*) FROM cust WHERE t3m = 0 AND days_since BETWEEN 30 AND 60) AS at_risk_customers,
             (SELECT COUNT(*) FROM itm WHERE days_since > 90) AS slow_items,
             (SELECT COUNT(*) FROM itm WHERE days_since > 180) AS dead_items
     """), co_params).mappings().fetchone()
     return dict(row) if row else {}
+
+
+@router.get("/customers/heatmap")
+def customer_heatmap(
+    company_nos: Optional[list[str]] = Query(default=None),
+    company_no: str = Query(default="3"),
+    sale_scope: str = Query(default="all"),
+    limit: int = Query(default=15, ge=5, le=30),
+    db: Session = Depends(get_db),
+):
+    """Return per-customer per-month tonnes for the top N customers over the last 12 months."""
+    resolved = _resolve(company_nos, company_no)
+    co_frag, co_params = build_company_filter(resolved)
+    scope_frag = build_scope_sql(sale_scope)
+    limit_safe = min(max(int(limit), 5), 30)
+
+    rows = db.execute(text(f"""
+        WITH months AS (
+            SELECT generate_series(
+                DATE_TRUNC('month', CURRENT_DATE) - INTERVAL '11 months',
+                DATE_TRUNC('month', CURRENT_DATE),
+                INTERVAL '1 month'
+            )::date AS month_start
+        ),
+        top_customers AS (
+            SELECT
+                customer_code,
+                MAX(customer_name) AS customer_name,
+                ROUND(SUM(tonnes)::numeric, 2) AS total_tonnes
+            FROM fact_sales_lines
+            WHERE {co_frag}
+              {scope_frag}
+              AND customer_code IS NOT NULL
+              AND transaction_date >= DATE_TRUNC('month', CURRENT_DATE) - INTERVAL '11 months'
+            GROUP BY customer_code
+            ORDER BY total_tonnes DESC
+            LIMIT {limit_safe}
+        ),
+        monthly_agg AS (
+            SELECT
+                f.customer_code,
+                DATE_TRUNC('month', f.transaction_date)::date AS month_start,
+                ROUND(SUM(f.tonnes)::numeric, 2) AS tonnes
+            FROM fact_sales_lines f
+            INNER JOIN top_customers tc ON f.customer_code = tc.customer_code
+            WHERE {co_frag.replace("company_no", "f.company_no", 1)}
+              AND f.transaction_date >= DATE_TRUNC('month', CURRENT_DATE) - INTERVAL '11 months'
+            GROUP BY f.customer_code, DATE_TRUNC('month', f.transaction_date)
+        )
+        SELECT
+            tc.customer_code,
+            tc.customer_name,
+            tc.total_tonnes,
+            m.month_start,
+            COALESCE(ma.tonnes, 0) AS month_tonnes
+        FROM top_customers tc
+        CROSS JOIN months m
+        LEFT JOIN monthly_agg ma
+            ON ma.customer_code = tc.customer_code
+           AND ma.month_start = m.month_start
+        ORDER BY tc.total_tonnes DESC, m.month_start
+    """), co_params).mappings().all()
+
+    from collections import OrderedDict
+    import datetime as _dt
+
+    customers: dict = OrderedDict()
+    for row in rows:
+        code = row["customer_code"]
+        if code not in customers:
+            customers[code] = {
+                "customer_code": code,
+                "customer_name": row["customer_name"],
+                "total_tonnes": float(row["total_tonnes"]),
+                "months": [],
+            }
+        ms = row["month_start"]
+        if hasattr(ms, "strftime"):
+            d = ms
+        else:
+            d = _dt.datetime.strptime(str(ms), "%Y-%m-%d").date()
+        customers[code]["months"].append({
+            "month": d.strftime("%b"),
+            "year": d.year,
+            "tonnes": float(row["month_tonnes"]),
+        })
+
+    return list(customers.values())
+
+
+@router.get("/customers/reorder-windows")
+def missed_reorder_windows(
+    company_nos: Optional[list[str]] = Query(default=None),
+    company_no: str = Query(default="3"),
+    sale_scope: str = Query(default="all"),
+    db: Session = Depends(get_db),
+):
+    """Customers overdue for a reorder based on historical purchase cadence."""
+    resolved = _resolve(company_nos, company_no)
+    co_frag, co_params = build_company_filter(resolved)
+    scope_frag = build_scope_sql(sale_scope)
+
+    rows = db.execute(text(f"""
+        WITH monthly_activity AS (
+            SELECT
+                customer_code,
+                MAX(customer_name)                        AS customer_name,
+                DATE_TRUNC('month', transaction_date)::date AS month_start,
+                SUM(tonnes)                               AS month_tonnes
+            FROM fact_sales_lines
+            WHERE {co_frag}
+              {scope_frag}
+              AND customer_code IS NOT NULL
+              AND transaction_date >= CURRENT_DATE - INTERVAL '18 months'
+            GROUP BY customer_code, DATE_TRUNC('month', transaction_date)
+        ),
+        with_gaps AS (
+            SELECT
+                customer_code,
+                customer_name,
+                month_start,
+                month_tonnes,
+                EXTRACT(DAY FROM (
+                    month_start::timestamp
+                    - LAG(month_start::timestamp) OVER (PARTITION BY customer_code ORDER BY month_start)
+                ))                                   AS gap_days
+            FROM monthly_activity
+        ),
+        customer_stats AS (
+            SELECT
+                customer_code,
+                MAX(customer_name)                       AS customer_name,
+                COUNT(*)                                 AS active_months,
+                MAX(month_start)                         AS last_active_month,
+                ROUND(AVG(month_tonnes)::numeric, 2)     AS avg_monthly_tonnes,
+                ROUND(
+                    AVG(gap_days) FILTER (WHERE gap_days IS NOT NULL)::numeric
+                )                                        AS avg_gap_days
+            FROM with_gaps
+            GROUP BY customer_code
+        )
+        SELECT
+            cs.customer_code,
+            cs.customer_name,
+            cs.last_active_month::text                   AS last_active_month,
+            cs.avg_monthly_tonnes                        AS usual_volume,
+            cs.active_months,
+            COALESCE(cs.avg_gap_days, 30)                AS avg_reorder_days,
+            (cs.last_active_month
+                + (COALESCE(cs.avg_gap_days, 30)::int * INTERVAL '1 day')
+            )::date::text                                AS expected_reorder_date,
+            GREATEST(
+                (CURRENT_DATE - (
+                    cs.last_active_month
+                    + (COALESCE(cs.avg_gap_days, 30)::int * INTERVAL '1 day')
+                )::date)::int,
+                0
+            )                                            AS days_overdue
+        FROM customer_stats cs
+        WHERE
+            cs.active_months >= 3
+            AND (
+                cs.last_active_month
+                + (COALESCE(cs.avg_gap_days, 30)::int * INTERVAL '1 day')
+            )::date < CURRENT_DATE
+            AND cs.last_active_month >= (CURRENT_DATE - INTERVAL '5 months')::date
+        ORDER BY days_overdue DESC, cs.avg_monthly_tonnes DESC
+        LIMIT 25
+    """), co_params).mappings().all()
+
+    result = []
+    for row in rows:
+        days_overdue = int(row["days_overdue"] or 0)
+        priority = "high" if days_overdue > 6 else "medium" if days_overdue >= 3 else "low"
+        result.append({
+            "customer_code": row["customer_code"],
+            "customer_name": row["customer_name"],
+            "last_active_month": row["last_active_month"],
+            "usual_volume": float(row["usual_volume"] or 0),
+            "active_months": int(row["active_months"] or 0),
+            "avg_reorder_days": int(row["avg_reorder_days"] or 30),
+            "expected_reorder_date": row["expected_reorder_date"],
+            "days_overdue": days_overdue,
+            "priority": priority,
+        })
+    return result

@@ -17,6 +17,13 @@ Never use `co_frag.replace('company_no', 'f2.company_no')` — it corrupts SQLAl
 ## Companies
 - 3 = Retail, 4 = Manufacturing, 5 = Engineering, 6 = Mining
 
+## Movement Analytics as an item-activity reference
+When changing item activity analysis, check the existing Movement Analytics item view and preserve its shared company/sale-scope semantics. Compare commercial sales movement against that module before concluding movement data are missing; distinguish sales activity from physical transfers or stock adjustments.
+
+**Why:** The user asked that the existing Movement Analytics module be used as an aid for item rationalisation.
+
+**How to apply:** Reuse or cross-check its item movement source and filters for item-level activity, without changing the existing Movement Analytics behavior.
+
 ## Context shape
 `company-context.tsx` exports `{ companyNos, setCompanyNos, saleScope, setSaleScope, companyLabel, datePreset, setDatePreset, dateFrom, dateTo }`. Date state is computed from preset (no manual input); presets: 1m/3m/6m/ytd/1y/2y/all.
 

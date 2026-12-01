@@ -1,3 +1,15 @@
 <svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect width="180" height="180" rx="36" fill="#FF3C00"/>
+  <rect width="180" height="180" rx="38" fill="#0d1117"/>
+  <g transform="translate(30,30) scale(5)">
+    <path d="M21 21H10C6.70017 21 5.05025 21 4.02513 19.9749C3 18.9497 3 17.2998 3 14V3"
+          stroke="#166534" stroke-linecap="round" stroke-width="1.5"/>
+    <path d="M8 13L8 20"
+          stroke="#34d399" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+    <path d="M13 10L13 21"
+          stroke="#34d399" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+    <path d="M18 13L18 21"
+          stroke="#34d399" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+    <path d="M21 7.98693C19.16 7.98693 17.1922 8.24252 15.8771 6.49346C14.3798 4.50218 11.6202 4.50218 10.1229 6.49346C8.80782 8.24252 6.84003 7.98693 5 7.98693H3"
+          stroke="#059669" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+  </g>
 </svg>

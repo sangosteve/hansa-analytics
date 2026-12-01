@@ -128,6 +128,7 @@ export async function getCustomerProductGroupItems(
 }
 
 export type MovementSummary = {
+  active_customers: number;
   growing_groups: number;
   declining_groups: number;
   dead_groups: number;
@@ -259,6 +260,25 @@ export async function getSlowMovingItems(companyNos: string[], saleScope: string
   return res.json();
 }
 
+export type CustomerHeatmapEntry = {
+  customer_code: string;
+  customer_name: string | null;
+  total_tonnes: number;
+  months: { month: string; year: number; tonnes: number }[];
+};
+
+export async function getCustomerHeatmap(
+  companyNos: string[],
+  saleScope: string,
+  limit = 15,
+): Promise<CustomerHeatmapEntry[]> {
+  const params = new URLSearchParams({ sale_scope: saleScope, limit: String(limit) });
+  appendCompanyNos(params, companyNos);
+  const res = await fetch(`${API_BASE_URL}/movement/customers/heatmap?${params}`);
+  if (!res.ok) throw new Error("Failed to fetch customer heatmap");
+  return res.json();
+}
+
 export async function getCustomerMovementAnalytics(companyNos: string[], saleScope: string): Promise<CustomerMovementRow[]> {
   const params = new URLSearchParams({ sale_scope: saleScope });
   appendCompanyNos(params, companyNos);
@@ -305,6 +325,161 @@ export async function getStockSummary(companyNos: string[]): Promise<StockSummar
   const res = await fetch(`${API_BASE_URL}/stock/summary?${params}`);
   if (!res.ok) throw new Error("Failed to fetch stock summary");
   return res.json();
+}
+
+export type RationalisationDivisionBreakdown = {
+  company_no: string;
+  division: string;
+  sales_count: number;
+  sales_count_12m: number;
+  sales_quantity: number;
+  sales_quantity_12m: number;
+  current_stock: number;
+};
+
+export type ItemRationalisationRow = {
+  item_code: string;
+  alternative_code: string | null;
+  item_description: string;
+  item_group_code: string | null;
+  item_group_name: string | null;
+  current_stock: number;
+  last_sale_date: string | null;
+  lifetime_sales_count: number;
+  lifetime_sales_quantity: number;
+  sales_count_12m: number;
+  sales_quantity_12m: number;
+  sales_quantity_24m: number;
+  sales_value_12m: number | null;
+  last_movement_date: string | null;
+  last_purchase_date: string | null;
+  outstanding_sales_qty: number;
+  outstanding_purchase_qty: number;
+  classification: string;
+  classification_flags: string[];
+  flag_reason: string;
+  migration_recommendation: string;
+  recommendation_reason: string;
+  best_duplicate_item_code: string | null;
+  best_duplicate_score: number | null;
+  duplicate_matching_attributes: string[];
+  duplicate_conflicting_attributes: string[];
+  suggested_master_item_code: string | null;
+  division_breakdown: RationalisationDivisionBreakdown[];
+};
+
+export type ItemRationalisationGroup = {
+  code: string;
+  name: string;
+};
+
+export type ItemRationalisationDataNotes = {
+  last_movement_date: string;
+  last_purchase_date: string;
+  sales_value_12m: string;
+  internal_transfers: string;
+  sales_history: string;
+};
+
+export type ItemRationalisationQuery = {
+  company_nos?: string[];
+  search?: string;
+  item_group?: string;
+  classification?: string;
+  recommendation?: string;
+  stock_filter?: string;
+  activity_period?: string;
+  sort_by?: string;
+  sort_dir?: "asc" | "desc";
+  page?: number;
+  page_size?: number;
+  low_frequency_max?: number;
+  active_min_sales_12m?: number;
+  dormant_months?: number;
+  obsolete_months?: number;
+};
+
+export type ItemRationalisationResponse = {
+  rows: ItemRationalisationRow[];
+  total: number;
+  page: number;
+  page_size: number;
+  groups: ItemRationalisationGroup[];
+  stock_as_of: string | null;
+  sales_history_start: string | null;
+  sales_history_end: string | null;
+  data_notes: ItemRationalisationDataNotes;
+};
+
+export type ItemDuplicatePair = {
+  duplicate_group_ref: string;
+  item_code_a: string;
+  item_description_a: string | null;
+  alternative_code_a: string | null;
+  current_stock_a: number;
+  lifetime_sales_count_a: number;
+  sales_quantity_24m_a: number;
+  last_sale_date_a: string | null;
+  item_code_b: string;
+  item_description_b: string | null;
+  alternative_code_b: string | null;
+  current_stock_b: number;
+  lifetime_sales_count_b: number;
+  sales_quantity_24m_b: number;
+  last_sale_date_b: string | null;
+  score: number;
+  confidence: string;
+  matching_attributes: string[];
+  conflicting_attributes: string[];
+  suggested_master_item_code: string;
+};
+
+function rationalisationParams(query: ItemRationalisationQuery) {
+  const params = new URLSearchParams();
+  appendCompanyNos(params, query.company_nos?.length ? query.company_nos : ["all"]);
+  for (const [key, value] of Object.entries(query)) {
+    if (key === "company_nos" || value == null || value === "") continue;
+    params.set(key, String(value));
+  }
+  return params;
+}
+
+export async function getItemRationalisation(
+  query: ItemRationalisationQuery = {},
+): Promise<ItemRationalisationResponse> {
+  const params = rationalisationParams(query);
+  const res = await fetch(`${API_BASE_URL}/item-rationalisation?${params}`);
+  if (!res.ok) throw new Error("Failed to fetch item rationalisation data");
+  return res.json();
+}
+
+export async function getItemRationalisationDuplicates(
+  query: Pick<ItemRationalisationQuery,
+    "company_nos" | "page" | "page_size" | "low_frequency_max" |
+    "active_min_sales_12m" | "dormant_months" | "obsolete_months"> & {
+      confidence?: string;
+    } = {},
+): Promise<{
+  pairs: ItemDuplicatePair[];
+  total: number;
+  page: number;
+  page_size: number;
+}> {
+  const params = rationalisationParams(query);
+  const res = await fetch(`${API_BASE_URL}/item-rationalisation/duplicates?${params}`);
+  if (!res.ok) throw new Error("Failed to fetch duplicate candidates");
+  return res.json();
+}
+
+export async function downloadItemRationalisationExport(
+  exportType: string,
+  query: ItemRationalisationQuery & { confidence?: string } = {},
+): Promise<Blob> {
+  const params = rationalisationParams(query);
+  params.set("export_type", exportType);
+  const res = await fetch(`${API_BASE_URL}/item-rationalisation/export.xlsx?${params}`);
+  if (!res.ok) throw new Error("Failed to export item analysis");
+  return res.blob();
 }
 
 export async function triggerStockRefresh(companyNos: string[]): Promise<{ results: any[] }> {
@@ -729,4 +904,103 @@ export async function getItemHistory(
   const res = await fetch(`${API_BASE_URL}/analytics/item-history/${encodeURIComponent(itemCode)}?${params}`);
   if (!res.ok) throw new Error("Failed to fetch item history");
   return res.json();
+}
+
+export type ReorderWindowEntry = {
+  customer_code: string;
+  customer_name: string | null;
+  last_active_month: string;
+  usual_volume: number;
+  active_months: number;
+  avg_reorder_days: number;
+  expected_reorder_date: string;
+  days_overdue: number;
+  priority: "high" | "medium" | "low";
+};
+
+export async function getMissedReorderWindows(
+  companyNos: string[] = ["all"],
+  saleScope: string = "all",
+): Promise<ReorderWindowEntry[]> {
+  const params = new URLSearchParams({ sale_scope: saleScope });
+  appendCompanyNos(params, companyNos);
+  const res = await fetch(`${API_BASE_URL}/movement/customers/reorder-windows?${params}`);
+  if (!res.ok) throw new Error("Failed to fetch reorder windows");
+  return res.json();
+}
+
+export type DailySalesRow = {
+  date: string;
+  tonnes: number;
+  cumulative_tonnes: number;
+};
+
+export async function getDailySales(
+  dateFrom: string,
+  dateTo: string,
+  companyNos: string[] = ["all"],
+  saleScope: string = "all",
+): Promise<DailySalesRow[]> {
+  const params = new URLSearchParams({ date_from: dateFrom, date_to: dateTo, sale_scope: saleScope });
+  appendCompanyNos(params, companyNos);
+  const res = await fetch(`${API_BASE_URL}/analytics/daily-sales?${params}`);
+  if (!res.ok) throw new Error("Failed to fetch daily sales");
+  return res.json();
+}
+
+// ── Sales Targets ────────────────────────────────────────────────────────────
+
+export interface SalesTarget {
+  id: number;
+  year: number;
+  month: number;
+  company_no: string | null;
+  scope: string;
+  target_tonnes: number;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export async function getTargets(year?: number): Promise<SalesTarget[]> {
+  const params = new URLSearchParams();
+  if (year) params.set("year", year.toString());
+  const res = await fetch(`${API_BASE_URL}/targets?${params}`);
+  if (!res.ok) throw new Error("Failed to fetch targets");
+  return res.json();
+}
+
+export async function createOrUpdateTarget(data: {
+  year: number;
+  month: number;
+  company_no?: string | null;
+  scope: string;
+  target_tonnes: number;
+  notes?: string | null;
+}): Promise<SalesTarget> {
+  const res = await fetch(`${API_BASE_URL}/targets`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error("Failed to save target");
+  return res.json();
+}
+
+export async function updateTarget(
+  id: number,
+  data: { target_tonnes: number; notes?: string | null },
+): Promise<SalesTarget> {
+  const res = await fetch(`${API_BASE_URL}/targets/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error("Failed to update target");
+  return res.json();
+}
+
+export async function deleteTarget(id: number): Promise<void> {
+  const res = await fetch(`${API_BASE_URL}/targets/${id}`, { method: "DELETE" });
+  if (!res.ok && res.status !== 204) throw new Error("Failed to delete target");
 }

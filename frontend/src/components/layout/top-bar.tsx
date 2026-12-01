@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useLocation } from "wouter";
 import {
   Building01Icon,
@@ -30,152 +30,171 @@ import {
 import { triggerDefaultRefresh } from "@/lib/api";
 import { RefreshProgressDrawer } from "@/components/refresh/refresh-progress-drawer";
 import { AdvancedRefreshModal } from "@/components/refresh/advanced-refresh-modal";
+import { getPeriodPresets, PERIOD_GROUPS, computeActivePeriod } from "@/lib/period-utils";
 
 const ALL_VALUES = COMPANY_OPTIONS.map((c) => c.value);
 
 const PAGE_TITLES: Record<string, string> = {
   "/":         "Sales Dashboard",
   "/movement": "Movement Analytics",
+  "/item-rationalisation": "Item Rationalisation",
   "/settings": "Settings",
 };
 
-function today() {
-  return new Date().toISOString().slice(0, 10);
+function localISO(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function todayISO(): string { return localISO(new Date()); }
+function nDaysAgo(n: number): string {
+  const d = new Date(); d.setDate(d.getDate() - n); return localISO(d);
 }
 
-function nDaysAgo(n: number) {
-  const d = new Date();
-  d.setDate(d.getDate() - n);
-  return d.toISOString().slice(0, 10);
+// ── Period Dropdown ───────────────────────────────────────────────────────────
+function PeriodDropdown({
+  activePeriod,
+  onSelect,
+  compact = false,
+}: {
+  activePeriod: string;
+  onSelect: (label: string) => void;
+  compact?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const isCustom = activePeriod.startsWith("Custom Range");
+
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [open]);
+
+  return (
+    <div ref={ref} className={`relative ${compact ? "w-full" : "flex-shrink-0"}`}>
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className={`flex items-center gap-1.5 font-medium transition-colors ${
+          compact
+            ? "w-full justify-between h-9 px-3 rounded-md border border-primary/40 bg-primary/10 text-primary text-xs"
+            : "h-7 px-2.5 rounded border border-primary/40 bg-primary/10 text-primary text-[10.5px] min-w-[130px] max-w-[200px]"
+        }`}
+      >
+        <span className="truncate flex-1 text-left">{activePeriod}</span>
+        <ArrowDown01Icon
+          size={compact ? 12 : 11}
+          className={`flex-shrink-0 text-primary/70 transition-transform ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+      {open && (
+        <div
+          className={`absolute z-50 rounded-lg border border-border bg-card shadow-xl py-1 max-h-80 overflow-y-auto ${
+            compact ? "left-0 right-0 top-10" : "right-0 top-8 min-w-[200px]"
+          }`}
+        >
+          {PERIOD_GROUPS.map((g, gi) => (
+            <div key={g.group}>
+              <div
+                className={`px-3 py-1 text-[9px] uppercase tracking-widest text-muted-foreground/50 font-semibold ${
+                  gi > 0 ? "border-t border-border/40 mt-0.5 pt-1.5" : ""
+                }`}
+              >
+                {g.group}
+              </div>
+              {g.items.map((item) => {
+                const isActive = activePeriod === item || (item === "Custom Range" && isCustom);
+                return (
+                  <button
+                    key={item}
+                    onClick={() => { onSelect(item); setOpen(false); }}
+                    className={`w-full text-left px-3 py-1.5 text-[11px] transition-colors ${
+                      isActive
+                        ? "text-primary font-semibold bg-primary/5"
+                        : "text-foreground hover:bg-muted"
+                    }`}
+                  >
+                    {item}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 // ── Date Range Picker ─────────────────────────────────────────────────────────
 function DateRangePicker({ compact = false }: { compact?: boolean }) {
-  const { dateFrom, dateTo, setDateRange, resetDateRange, isAllTime } = useCompany();
+  const { dateFrom, dateTo, setDateRange, resetDateRange } = useCompany();
 
   const from = dateFrom ?? "";
   const to   = dateTo   ?? "";
 
+  const activePeriod = computeActivePeriod(from, to);
+
   function handleFrom(e: React.ChangeEvent<HTMLInputElement>) {
     const val = e.target.value;
     if (val && to && val <= to) setDateRange(val, to);
-    else if (val) setDateRange(val, to || today());
+    else if (val) setDateRange(val, to || todayISO());
   }
 
   function handleTo(e: React.ChangeEvent<HTMLInputElement>) {
     const val = e.target.value;
     if (val && from && val >= from) setDateRange(from, val);
-    else if (val) setDateRange(from || nDaysAgo(30), val);
+    else if (val) setDateRange(from || nDaysAgo(29), val);
   }
 
-  const PRESETS = [
-    { label: "7d",  action: () => setDateRange(nDaysAgo(7),   today()) },
-    { label: "30d", action: () => setDateRange(nDaysAgo(30),  today()) },
-    { label: "90d", action: () => setDateRange(nDaysAgo(90),  today()) },
-    {
-      label: "MTD",
-      action: () => {
-        const d = new Date(); d.setDate(1);
-        setDateRange(d.toISOString().slice(0, 10), today());
-      },
-    },
-    {
-      label: "YTD",
-      action: () => {
-        const d = new Date(); d.setMonth(0); d.setDate(1);
-        setDateRange(d.toISOString().slice(0, 10), today());
-      },
-    },
-  ];
+  function handleSelectPeriod(label: string) {
+    if (label === "Custom Range") return;
+    if (label === "All Time") { resetDateRange(); return; }
+    const presets = getPeriodPresets();
+    const preset = presets[label];
+    if (preset) setDateRange(preset.from, preset.to);
+  }
 
   if (compact) {
     return (
       <div className="space-y-3">
         <p className="text-xs font-semibold text-foreground">Date Range</p>
         <div className="flex flex-col gap-2">
-          <input
-            type="date"
-            value={from}
-            onChange={handleFrom}
-            className="h-9 px-3 text-sm rounded-md border border-border bg-secondary text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50 w-full"
-          />
-          <div className="flex items-center gap-2">
-            <div className="h-px flex-1 bg-border" />
-            <span className="text-muted-foreground text-xs">to</span>
-            <div className="h-px flex-1 bg-border" />
+          <div className="flex flex-col gap-1">
+            <span className="text-[10px] text-muted-foreground">From</span>
+            <input
+              type="date" value={from} onChange={handleFrom}
+              className="h-9 px-3 text-sm rounded-md border border-border bg-secondary text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50 w-full"
+            />
           </div>
-          <input
-            type="date"
-            value={to}
-            onChange={handleTo}
-            className="h-9 px-3 text-sm rounded-md border border-border bg-secondary text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50 w-full"
-          />
-        </div>
-        <div className="flex flex-wrap gap-1.5">
-          {PRESETS.map((p) => (
-            <button
-              key={p.label}
-              onClick={p.action}
-              className="h-7 px-2.5 text-xs rounded-md border border-border bg-secondary text-muted-foreground hover:text-foreground hover:bg-accent/30 transition-colors"
-            >
-              {p.label}
-            </button>
-          ))}
-          <button
-            onClick={resetDateRange}
-            className={`h-7 px-2.5 text-xs rounded-md border transition-colors ${
-              isAllTime
-                ? "border-primary/60 bg-primary/10 text-primary"
-                : "border-border bg-secondary text-muted-foreground hover:text-foreground hover:bg-accent/30"
-            }`}
-          >
-            All
-          </button>
+          <div className="flex flex-col gap-1">
+            <span className="text-[10px] text-muted-foreground">To</span>
+            <input
+              type="date" value={to} onChange={handleTo}
+              className="h-9 px-3 text-sm rounded-md border border-border bg-secondary text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50 w-full"
+            />
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1 min-w-0">
       <p className="text-[9px] uppercase tracking-widest font-semibold text-muted-foreground/55 leading-none">
         Date Range
       </p>
       <div className="flex items-center gap-1.5">
         <input
-          type="date"
-          value={from}
-          onChange={handleFrom}
-          className="h-7 px-2 text-xs rounded border border-border bg-secondary text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50 w-[130px]"
+          type="date" value={from} onChange={handleFrom}
+          className="h-7 px-2 text-xs rounded border border-border bg-secondary text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50 w-[118px]"
         />
         <span className="text-muted-foreground text-xs flex-shrink-0">–</span>
         <input
-          type="date"
-          value={to}
-          onChange={handleTo}
-          className="h-7 px-2 text-xs rounded border border-border bg-secondary text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50 w-[130px]"
+          type="date" value={to} onChange={handleTo}
+          className="h-7 px-2 text-xs rounded border border-border bg-secondary text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50 w-[118px]"
         />
-        <div className="flex items-center gap-1 ml-0.5">
-          {PRESETS.map((p) => (
-            <button
-              key={p.label}
-              onClick={p.action}
-              className="h-5 px-1.5 text-[10px] rounded border border-border bg-secondary text-muted-foreground hover:text-foreground hover:bg-accent/30 transition-colors"
-            >
-              {p.label}
-            </button>
-          ))}
-          <button
-            onClick={resetDateRange}
-            className={`h-5 px-1.5 text-[10px] rounded border transition-colors ${
-              isAllTime
-                ? "border-primary/60 bg-primary/10 text-primary"
-                : "border-border bg-secondary text-muted-foreground hover:text-foreground hover:bg-accent/30"
-            }`}
-          >
-            All
-          </button>
-        </div>
       </div>
     </div>
   );
@@ -272,6 +291,7 @@ export default function TopBar({ onMobileMenuToggle }: { onMobileMenuToggle?: ()
   }
 
   const pageTitle = PAGE_TITLES[location] ?? "Hansa Analytics";
+  const isItemRationalisation = location === "/item-rationalisation";
 
   return (
     <>
@@ -286,38 +306,40 @@ export default function TopBar({ onMobileMenuToggle }: { onMobileMenuToggle?: ()
           <Menu01Icon size={18} />
         </button>
 
-        {/* ── Page title (visible on all sizes, truncates) ── */}
+        {/* ── Page title ── */}
         <h1 className="font-semibold text-sm text-foreground truncate flex-shrink min-w-0 mr-auto md:mr-0">
           {pageTitle}
         </h1>
 
         {/* ── Desktop controls (hidden on mobile) ── */}
         <div className="hidden md:flex items-center gap-3 flex-shrink-0">
-          <DateRangePicker />
+          {!isItemRationalisation && <DateRangePicker />}
 
-          <div className="h-6 w-px bg-border/60" />
+          {!isItemRationalisation && <div className="h-6 w-px bg-border/60" />}
 
           {/* Sale Type */}
-          <div className="flex items-center rounded-lg border border-border bg-secondary overflow-hidden h-8">
-            {SCOPE_OPTIONS.map((opt, i) => (
-              <button
-                key={opt.value}
-                onClick={() => setSaleScope(opt.value as SaleScope)}
-                className={`
-                  px-3 h-full text-xs font-medium transition-colors cursor-pointer
-                  ${i < SCOPE_OPTIONS.length - 1 ? "border-r border-border" : ""}
-                  ${saleScope === opt.value
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:text-foreground hover:bg-accent/30"
-                  }
-                `}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
+          {!isItemRationalisation && (
+            <div className="flex items-center rounded-lg border border-border bg-secondary overflow-hidden h-8">
+              {SCOPE_OPTIONS.map((opt, i) => (
+                <button
+                  key={opt.value}
+                  onClick={() => setSaleScope(opt.value as SaleScope)}
+                  className={`
+                    px-3 h-full text-xs font-medium transition-colors cursor-pointer
+                    ${i < SCOPE_OPTIONS.length - 1 ? "border-r border-border" : ""}
+                    ${saleScope === opt.value
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground hover:bg-accent/30"
+                    }
+                  `}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          )}
 
-          <div className="h-6 w-px bg-border/60" />
+          {!isItemRationalisation && <div className="h-6 w-px bg-border/60" />}
 
           {/* Company */}
           <Popover open={companyOpen} onOpenChange={setCompanyOpen}>
@@ -352,7 +374,7 @@ export default function TopBar({ onMobileMenuToggle }: { onMobileMenuToggle?: ()
           )}
         </button>
 
-        {/* ── Refresh Data (shown on all sizes) ── */}
+        {/* ── Refresh Data ── */}
         <div className="flex items-stretch rounded-lg overflow-hidden border border-primary/60 h-8 flex-shrink-0">
           <button
             onClick={handleDefaultRefresh}
@@ -410,29 +432,31 @@ export default function TopBar({ onMobileMenuToggle }: { onMobileMenuToggle?: ()
             <SheetTitle className="text-sm">Filters</SheetTitle>
           </SheetHeader>
           <div className="mt-6 space-y-6">
-            <DateRangePicker compact />
+            {!isItemRationalisation && <DateRangePicker compact />}
 
-            <div className="space-y-2">
-              <p className="text-xs font-semibold text-foreground">Sale Type</p>
-              <div className="flex rounded-lg border border-border bg-secondary overflow-hidden">
-                {SCOPE_OPTIONS.map((opt, i) => (
-                  <button
-                    key={opt.value}
-                    onClick={() => setSaleScope(opt.value as SaleScope)}
-                    className={`
-                      flex-1 py-2 text-xs font-medium transition-colors
-                      ${i < SCOPE_OPTIONS.length - 1 ? "border-r border-border" : ""}
-                      ${saleScope === opt.value
-                        ? "bg-primary text-primary-foreground"
-                        : "text-muted-foreground hover:text-foreground"
-                      }
-                    `}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
+            {!isItemRationalisation && (
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-foreground">Sale Type</p>
+                <div className="flex rounded-lg border border-border bg-secondary overflow-hidden">
+                  {SCOPE_OPTIONS.map((opt, i) => (
+                    <button
+                      key={opt.value}
+                      onClick={() => setSaleScope(opt.value as SaleScope)}
+                      className={`
+                        flex-1 py-2 text-xs font-medium transition-colors
+                        ${i < SCOPE_OPTIONS.length - 1 ? "border-r border-border" : ""}
+                        ${saleScope === opt.value
+                          ? "bg-primary text-primary-foreground"
+                          : "text-muted-foreground hover:text-foreground"
+                        }
+                      `}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="space-y-2">
               <p className="text-xs font-semibold text-foreground">Company</p>
