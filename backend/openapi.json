@@ -1,0 +1,3112 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Hansa Analytics API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/hansa/debug-item-groups": {
+      "get": {
+        "tags": [
+          "Hansa"
+        ],
+        "summary": "Debug Item Groups",
+        "operationId": "debug_item_groups_api_hansa_debug_item_groups_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hansa/test-item-groups": {
+      "get": {
+        "tags": [
+          "Hansa"
+        ],
+        "summary": "Test Item Groups",
+        "operationId": "test_item_groups_api_hansa_test_item_groups_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hansa/debug-transactions": {
+      "get": {
+        "tags": [
+          "Hansa"
+        ],
+        "summary": "Debug Transactions",
+        "operationId": "debug_transactions_api_hansa_debug_transactions_get",
+        "parameters": [
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Date To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hansa/oauth/config": {
+      "get": {
+        "tags": [
+          "hansa-oauth"
+        ],
+        "summary": "Oauth Config",
+        "description": "Return non-secret OAuth configuration so the frontend can display the\ncorrect callback URL to register in the Hansa developer portal.",
+        "operationId": "oauth_config_api_hansa_oauth_config_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hansa/oauth/diagnostics": {
+      "get": {
+        "tags": [
+          "hansa-oauth"
+        ],
+        "summary": "Oauth Diagnostics",
+        "description": "Confirm OAuth configuration completeness without exposing any secret values.\nUse this to verify the backend is ready to initiate an OAuth flow.",
+        "operationId": "oauth_diagnostics_api_hansa_oauth_diagnostics_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hansa/oauth/start": {
+      "get": {
+        "tags": [
+          "hansa-oauth"
+        ],
+        "summary": "Oauth Start",
+        "description": "Initiate the OAuth flow. Browser navigates here and is immediately\nredirected to the Hansa/StandardID authorization page.\n\nStandardID requires:\n  response_type=code\n  type=offline",
+        "operationId": "oauth_start_api_hansa_oauth_start_get",
+        "parameters": [
+          {
+            "name": "return_url",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "/settings",
+              "title": "Return Url"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hansa/oauth/callback": {
+      "get": {
+        "tags": [
+          "hansa-oauth"
+        ],
+        "summary": "Oauth Callback",
+        "description": "Callback endpoint registered in MyStandard Developer Credentials.\nMust match HANSA_OAUTH_REDIRECT_URI exactly.\nExchanges the authorization code for tokens and redirects to the frontend.",
+        "operationId": "oauth_callback_api_hansa_oauth_callback_get",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "State"
+            }
+          },
+          {
+            "name": "error",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Error"
+            }
+          },
+          {
+            "name": "error_description",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Error Description"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hansa/oauth/status": {
+      "get": {
+        "tags": [
+          "hansa-oauth"
+        ],
+        "summary": "Oauth Status",
+        "description": "Return connection status (no token values are ever exposed).",
+        "operationId": "oauth_status_api_hansa_oauth_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hansa/oauth/disconnect": {
+      "post": {
+        "tags": [
+          "hansa-oauth"
+        ],
+        "summary": "Oauth Disconnect",
+        "description": "Delete stored tokens — forces reconnection.",
+        "operationId": "oauth_disconnect_api_hansa_oauth_disconnect_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hansa/test-connection": {
+      "get": {
+        "tags": [
+          "hansa-oauth"
+        ],
+        "summary": "Test Connection",
+        "description": "Lightweight connection health check.\nDoes NOT fetch invoices, deliveries, orders, or any large data.\nVerifies token + Hansa server reachability only.",
+        "operationId": "test_connection_api_hansa_test_connection_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/refresh/settings": {
+      "get": {
+        "tags": [
+          "Refresh"
+        ],
+        "summary": "Get Refresh Settings",
+        "operationId": "get_refresh_settings_api_refresh_settings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Refresh"
+        ],
+        "summary": "Update Refresh Settings",
+        "operationId": "update_refresh_settings_api_refresh_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshSettingsSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/refresh/freshness": {
+      "get": {
+        "tags": [
+          "Refresh"
+        ],
+        "summary": "Get Freshness",
+        "description": "Return the most recent successful refresh for the dashboard freshness badge.",
+        "operationId": "get_freshness_api_refresh_freshness_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/refresh/default": {
+      "post": {
+        "tags": [
+          "Refresh"
+        ],
+        "summary": "Default Refresh",
+        "description": "Run the default refresh using saved settings.\nRefreshes all active companies over the configured date range.",
+        "operationId": "default_refresh_api_refresh_default_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/refresh/custom": {
+      "post": {
+        "tags": [
+          "Refresh"
+        ],
+        "summary": "Custom Refresh",
+        "description": "Run a custom refresh with full control over companies, date range, and components.",
+        "operationId": "custom_refresh_api_refresh_custom_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomRefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/refresh/status/{job_id}": {
+      "get": {
+        "tags": [
+          "Refresh"
+        ],
+        "summary": "Refresh Status",
+        "operationId": "refresh_status_api_refresh_status__job_id__get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/refresh/status": {
+      "get": {
+        "tags": [
+          "Refresh"
+        ],
+        "summary": "List Refresh Jobs",
+        "operationId": "list_refresh_jobs_api_refresh_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/refresh/history": {
+      "get": {
+        "tags": [
+          "Refresh"
+        ],
+        "summary": "Refresh History",
+        "description": "Return job-level history from refresh_jobs table.",
+        "operationId": "refresh_history_api_refresh_history_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/refresh/full": {
+      "post": {
+        "tags": [
+          "Refresh"
+        ],
+        "summary": "Full Refresh",
+        "description": "Legacy endpoint. Prefer /api/refresh/default or /api/refresh/custom.\nKick off a full Hansa → Neon refresh as a background task.",
+        "operationId": "full_refresh_api_refresh_full_post",
+        "parameters": [
+          {
+            "name": "companies",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "all",
+              "title": "Companies"
+            }
+          },
+          {
+            "name": "include_stock",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true,
+              "title": "Include Stock"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/refresh/master-data": {
+      "post": {
+        "tags": [
+          "Refresh"
+        ],
+        "summary": "Refresh Master Data Route",
+        "operationId": "refresh_master_data_route_api_refresh_master_data_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MasterDataRefreshRequest",
+                "default": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/refresh/source/invoices": {
+      "post": {
+        "tags": [
+          "Refresh"
+        ],
+        "summary": "Refresh Source Invoices Route",
+        "operationId": "refresh_source_invoices_route_api_refresh_source_invoices_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransactionRefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/refresh/source/deliveries": {
+      "post": {
+        "tags": [
+          "Refresh"
+        ],
+        "summary": "Refresh Source Deliveries Route",
+        "operationId": "refresh_source_deliveries_route_api_refresh_source_deliveries_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransactionRefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/refresh/fact-sales": {
+      "post": {
+        "tags": [
+          "Refresh"
+        ],
+        "summary": "Rebuild Fact Sales Route",
+        "operationId": "rebuild_fact_sales_route_api_refresh_fact_sales_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransactionRefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/refresh/sales-pipeline": {
+      "post": {
+        "tags": [
+          "Refresh"
+        ],
+        "summary": "Refresh Sales Pipeline Route",
+        "operationId": "refresh_sales_pipeline_route_api_refresh_sales_pipeline_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransactionRefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/refresh/transactions": {
+      "post": {
+        "tags": [
+          "Refresh"
+        ],
+        "summary": "Refresh Transactions Route",
+        "operationId": "refresh_transactions_route_api_refresh_transactions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransactionRefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/refresh/customer-movement": {
+      "post": {
+        "tags": [
+          "Refresh"
+        ],
+        "summary": "Rebuild Customer Movement Route",
+        "operationId": "rebuild_customer_movement_route_api_refresh_customer_movement_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analytics/predictive": {
+      "get": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "Get Predictive Insights",
+        "operationId": "get_predictive_insights_api_analytics_predictive_get",
+        "parameters": [
+          {
+            "name": "company_nos",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Company Nos"
+            }
+          },
+          {
+            "name": "company_no",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Company No"
+            }
+          },
+          {
+            "name": "sale_scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "all",
+              "title": "Sale Scope"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analytics/customer-history/{customer_code}": {
+      "get": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "Get Customer History",
+        "operationId": "get_customer_history_api_analytics_customer_history__customer_code__get",
+        "parameters": [
+          {
+            "name": "customer_code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Customer Code"
+            }
+          },
+          {
+            "name": "company_nos",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Company Nos"
+            }
+          },
+          {
+            "name": "company_no",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Company No"
+            }
+          },
+          {
+            "name": "sale_scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "all",
+              "title": "Sale Scope"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analytics/item-history/{item_code}": {
+      "get": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "Get Item History",
+        "operationId": "get_item_history_api_analytics_item_history__item_code__get",
+        "parameters": [
+          {
+            "name": "item_code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Item Code"
+            }
+          },
+          {
+            "name": "company_nos",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Company Nos"
+            }
+          },
+          {
+            "name": "company_no",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Company No"
+            }
+          },
+          {
+            "name": "sale_scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "all",
+              "title": "Sale Scope"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sales-summary": {
+      "get": {
+        "tags": [
+          "Sales Summary"
+        ],
+        "summary": "Get Sales Summary",
+        "operationId": "get_sales_summary_api_sales_summary_get",
+        "parameters": [
+          {
+            "name": "company_nos",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Company Nos"
+            }
+          },
+          {
+            "name": "company_no",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Company No"
+            }
+          },
+          {
+            "name": "sale_scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "all",
+              "title": "Sale Scope"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "default": "2024-01-01",
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "default": "2026-12-31",
+              "title": "Date To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/customer-movement": {
+      "get": {
+        "tags": [
+          "Customer Movement"
+        ],
+        "summary": "Get Customer Movement",
+        "operationId": "get_customer_movement_api_customer_movement_get",
+        "parameters": [
+          {
+            "name": "buyer_status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Buyer Status"
+            }
+          },
+          {
+            "name": "action_band",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Action Band"
+            }
+          },
+          {
+            "name": "product_group_code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Product Group Code"
+            }
+          },
+          {
+            "name": "customer_code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Customer Code"
+            }
+          },
+          {
+            "name": "salesperson",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Salesperson"
+            }
+          },
+          {
+            "name": "sale_scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "all",
+              "title": "Sale Scope"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/customer-movement/{customer_code}/product-groups/{product_group_code}/items": {
+      "get": {
+        "tags": [
+          "Customer Movement"
+        ],
+        "summary": "Get Customer Product Group Items",
+        "operationId": "get_customer_product_group_items_api_customer_movement__customer_code__product_groups__product_group_code__items_get",
+        "parameters": [
+          {
+            "name": "customer_code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Customer Code"
+            }
+          },
+          {
+            "name": "product_group_code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Product Group Code"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/movement/product-groups": {
+      "get": {
+        "tags": [
+          "movement"
+        ],
+        "summary": "Product Group Movement",
+        "operationId": "product_group_movement_api_movement_product_groups_get",
+        "parameters": [
+          {
+            "name": "company_nos",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Company Nos"
+            }
+          },
+          {
+            "name": "company_no",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "3",
+              "title": "Company No"
+            }
+          },
+          {
+            "name": "sale_scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "all",
+              "title": "Sale Scope"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/movement/product-groups/{group_code}/monthly": {
+      "get": {
+        "tags": [
+          "movement"
+        ],
+        "summary": "Product Group Monthly",
+        "operationId": "product_group_monthly_api_movement_product_groups__group_code__monthly_get",
+        "parameters": [
+          {
+            "name": "group_code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Group Code"
+            }
+          },
+          {
+            "name": "company_nos",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Company Nos"
+            }
+          },
+          {
+            "name": "company_no",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "3",
+              "title": "Company No"
+            }
+          },
+          {
+            "name": "sale_scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "all",
+              "title": "Sale Scope"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/movement/items": {
+      "get": {
+        "tags": [
+          "movement"
+        ],
+        "summary": "Slow Moving Items",
+        "operationId": "slow_moving_items_api_movement_items_get",
+        "parameters": [
+          {
+            "name": "company_nos",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Company Nos"
+            }
+          },
+          {
+            "name": "company_no",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "3",
+              "title": "Company No"
+            }
+          },
+          {
+            "name": "sale_scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "all",
+              "title": "Sale Scope"
+            }
+          },
+          {
+            "name": "group_code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Group Code"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/movement/slow-items": {
+      "get": {
+        "tags": [
+          "movement"
+        ],
+        "summary": "Slow Moving Items",
+        "operationId": "slow_moving_items_api_movement_slow_items_get",
+        "parameters": [
+          {
+            "name": "company_nos",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Company Nos"
+            }
+          },
+          {
+            "name": "company_no",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "3",
+              "title": "Company No"
+            }
+          },
+          {
+            "name": "sale_scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "all",
+              "title": "Sale Scope"
+            }
+          },
+          {
+            "name": "group_code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Group Code"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/movement/customers": {
+      "get": {
+        "tags": [
+          "movement"
+        ],
+        "summary": "Customer Movement",
+        "operationId": "customer_movement_api_movement_customers_get",
+        "parameters": [
+          {
+            "name": "company_nos",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Company Nos"
+            }
+          },
+          {
+            "name": "company_no",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "3",
+              "title": "Company No"
+            }
+          },
+          {
+            "name": "sale_scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "all",
+              "title": "Sale Scope"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/movement/product-groups/{group_code}/items": {
+      "get": {
+        "tags": [
+          "movement"
+        ],
+        "summary": "Product Group Items",
+        "operationId": "product_group_items_api_movement_product_groups__group_code__items_get",
+        "parameters": [
+          {
+            "name": "group_code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Group Code"
+            }
+          },
+          {
+            "name": "company_nos",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Company Nos"
+            }
+          },
+          {
+            "name": "company_no",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "3",
+              "title": "Company No"
+            }
+          },
+          {
+            "name": "sale_scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "all",
+              "title": "Sale Scope"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/movement/customers/{customer_code}/groups": {
+      "get": {
+        "tags": [
+          "movement"
+        ],
+        "summary": "Customer Groups",
+        "operationId": "customer_groups_api_movement_customers__customer_code__groups_get",
+        "parameters": [
+          {
+            "name": "customer_code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Customer Code"
+            }
+          },
+          {
+            "name": "company_nos",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Company Nos"
+            }
+          },
+          {
+            "name": "company_no",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "3",
+              "title": "Company No"
+            }
+          },
+          {
+            "name": "sale_scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "all",
+              "title": "Sale Scope"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/movement/summary": {
+      "get": {
+        "tags": [
+          "movement"
+        ],
+        "summary": "Movement Summary",
+        "operationId": "movement_summary_api_movement_summary_get",
+        "parameters": [
+          {
+            "name": "company_nos",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Company Nos"
+            }
+          },
+          {
+            "name": "company_no",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "3",
+              "title": "Company No"
+            }
+          },
+          {
+            "name": "sale_scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "all",
+              "title": "Sale Scope"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stock": {
+      "get": {
+        "tags": [
+          "Stock"
+        ],
+        "summary": "Get Stock",
+        "operationId": "get_stock_api_stock_get",
+        "parameters": [
+          {
+            "name": "company_nos",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Company Nos"
+            }
+          },
+          {
+            "name": "company_no",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "all",
+              "title": "Company No"
+            }
+          },
+          {
+            "name": "group_code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Group Code"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Search"
+            }
+          },
+          {
+            "name": "min_instock",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Min Instock"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stock/status": {
+      "get": {
+        "tags": [
+          "Stock"
+        ],
+        "summary": "Get Stock",
+        "operationId": "get_stock_api_stock_status_get",
+        "parameters": [
+          {
+            "name": "company_nos",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Company Nos"
+            }
+          },
+          {
+            "name": "company_no",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "all",
+              "title": "Company No"
+            }
+          },
+          {
+            "name": "group_code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Group Code"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Search"
+            }
+          },
+          {
+            "name": "min_instock",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Min Instock"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stock/summary": {
+      "get": {
+        "tags": [
+          "Stock"
+        ],
+        "summary": "Get Stock Summary",
+        "operationId": "get_stock_summary_api_stock_summary_get",
+        "parameters": [
+          {
+            "name": "company_nos",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Company Nos"
+            }
+          },
+          {
+            "name": "company_no",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "all",
+              "title": "Company No"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stock/refresh": {
+      "post": {
+        "tags": [
+          "Stock"
+        ],
+        "summary": "Trigger Stock Refresh",
+        "operationId": "trigger_stock_refresh_api_stock_refresh_post",
+        "parameters": [
+          {
+            "name": "company_nos",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Company Nos"
+            }
+          },
+          {
+            "name": "company_no",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "all",
+              "title": "Company No"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stock/debug-probe": {
+      "get": {
+        "tags": [
+          "Stock"
+        ],
+        "summary": "Debug Stock Probe",
+        "operationId": "debug_stock_probe_api_stock_debug_probe_get",
+        "parameters": [
+          {
+            "name": "company_no",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "3",
+              "title": "Company No"
+            }
+          },
+          {
+            "name": "location",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "36RETAIL",
+              "title": "Location"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai/insights": {
+      "post": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Ask Ai Insight",
+        "description": "Ask the AI for sales insights.\n\nRequest body:\n- message: User question or request\n- history: Optional chat history\n- date_from, date_to, location, etc: Optional filters\n\nResponse:\n- answer: Executive insight\n- chart: Optional ECharts configuration\n- table: Optional table data\n- follow_up_questions: Suggested next questions",
+        "operationId": "ask_ai_insight_api_ai_insights_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AIInsightRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AIInsightResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai/suggestions": {
+      "get": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Get Ai Suggestions",
+        "description": "Get suggested questions for the user.",
+        "operationId": "get_ai_suggestions_api_ai_suggestions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AISuggestion"
+                  },
+                  "type": "array",
+                  "title": "Response Get Ai Suggestions Api Ai Suggestions Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "summary": "Root",
+        "operationId": "root__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/healthz": {
+      "get": {
+        "summary": "Healthz",
+        "operationId": "healthz_api_healthz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AIChartConfig": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "description": "bar | line | pie | none"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "option": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Option"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "option"
+        ],
+        "title": "AIChartConfig"
+      },
+      "AIChatMessage": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "title": "Role",
+            "description": "'user' or 'assistant'"
+          },
+          "content": {
+            "type": "string",
+            "title": "Content"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "AIChatMessage"
+      },
+      "AIInsightRequest": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "history": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/AIChatMessage"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "History"
+          },
+          "date_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date From"
+          },
+          "date_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date To"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "salesperson": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Salesperson"
+          },
+          "item_group_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Group Code"
+          },
+          "customer_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Code"
+          },
+          "company_nos": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company Nos",
+            "description": "e.g. ['3','5']"
+          },
+          "sale_scope": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sale Scope",
+            "description": "all | external | internal",
+            "default": "all"
+          },
+          "dashboard_context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DashboardContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "AIInsightRequest"
+      },
+      "AIInsightResponse": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          },
+          "chart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AIChartConfig"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "table": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AITableResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "follow_up_questions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Follow Up Questions"
+          },
+          "tools_used": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tools Used"
+          },
+          "intent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intent"
+          },
+          "company_scope": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company Scope"
+          },
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Assumptions"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answer"
+        ],
+        "title": "AIInsightResponse"
+      },
+      "AISuggestion": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "AISuggestion"
+      },
+      "AITableResult": {
+        "properties": {
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Columns"
+          },
+          "rows": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "columns",
+          "rows"
+        ],
+        "title": "AITableResult"
+      },
+      "CustomRefreshRequest": {
+        "properties": {
+          "company_nos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Company Nos",
+            "default": [
+              "3",
+              "4",
+              "5",
+              "6"
+            ]
+          },
+          "date_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Date From",
+            "description": "Start date"
+          },
+          "date_to": {
+            "type": "string",
+            "format": "date",
+            "title": "Date To",
+            "description": "End date"
+          },
+          "include_master": {
+            "type": "boolean",
+            "title": "Include Master",
+            "default": false
+          },
+          "include_invoices": {
+            "type": "boolean",
+            "title": "Include Invoices",
+            "default": true
+          },
+          "include_deliveries": {
+            "type": "boolean",
+            "title": "Include Deliveries",
+            "default": true
+          },
+          "rebuild_facts": {
+            "type": "boolean",
+            "title": "Rebuild Facts",
+            "default": true
+          },
+          "rebuild_movement": {
+            "type": "boolean",
+            "title": "Rebuild Movement",
+            "default": true
+          },
+          "rebuild_stock": {
+            "type": "boolean",
+            "title": "Rebuild Stock",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "date_from",
+          "date_to"
+        ],
+        "title": "CustomRefreshRequest"
+      },
+      "DashboardContext": {
+        "properties": {
+          "page": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page",
+            "description": "home | movement | stock"
+          },
+          "selected_salesperson": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected Salesperson"
+          },
+          "selected_location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected Location"
+          },
+          "selected_item_group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected Item Group"
+          },
+          "selected_customer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected Customer"
+          }
+        },
+        "type": "object",
+        "title": "DashboardContext",
+        "description": "Current dashboard state — passed so AI understands 'this' / 'current' references."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "MasterDataRefreshRequest": {
+        "properties": {
+          "company_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company No",
+            "description": "Master data company (defaults to HANSA_MASTER_COMPANY_NO env var). Company 1 is the shared master data source."
+          }
+        },
+        "type": "object",
+        "title": "MasterDataRefreshRequest"
+      },
+      "RefreshSettingsSchema": {
+        "properties": {
+          "active_companies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Active Companies",
+            "default": [
+              "3",
+              "4",
+              "5",
+              "6"
+            ]
+          },
+          "refresh_mode": {
+            "type": "string",
+            "title": "Refresh Mode",
+            "description": "last_success_buffer | last_n_days | current_month | ytd",
+            "default": "last_success_buffer"
+          },
+          "safety_buffer_days": {
+            "type": "integer",
+            "maximum": 90.0,
+            "minimum": 0.0,
+            "title": "Safety Buffer Days",
+            "default": 2
+          },
+          "last_n_days": {
+            "type": "integer",
+            "maximum": 730.0,
+            "minimum": 1.0,
+            "title": "Last N Days",
+            "default": 30
+          },
+          "include_master": {
+            "type": "boolean",
+            "title": "Include Master",
+            "default": true
+          },
+          "include_invoices": {
+            "type": "boolean",
+            "title": "Include Invoices",
+            "default": true
+          },
+          "include_deliveries": {
+            "type": "boolean",
+            "title": "Include Deliveries",
+            "default": true
+          },
+          "rebuild_facts": {
+            "type": "boolean",
+            "title": "Rebuild Facts",
+            "default": true
+          },
+          "rebuild_movement": {
+            "type": "boolean",
+            "title": "Rebuild Movement",
+            "default": true
+          },
+          "rebuild_stock": {
+            "type": "boolean",
+            "title": "Rebuild Stock",
+            "default": true
+          },
+          "schedule_enabled": {
+            "type": "boolean",
+            "title": "Schedule Enabled",
+            "default": false
+          },
+          "schedule_frequency": {
+            "type": "string",
+            "title": "Schedule Frequency",
+            "description": "daily | weekly | monthly",
+            "default": "daily"
+          },
+          "schedule_time": {
+            "type": "string",
+            "title": "Schedule Time",
+            "description": "HH:MM server time",
+            "default": "02:00"
+          }
+        },
+        "type": "object",
+        "title": "RefreshSettingsSchema"
+      },
+      "TransactionRefreshRequest": {
+        "properties": {
+          "date_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Date From",
+            "description": "Start date e.g. 2024-01-01"
+          },
+          "date_to": {
+            "type": "string",
+            "format": "date",
+            "title": "Date To",
+            "description": "End date e.g. 2025-12-31"
+          },
+          "company_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company No",
+            "description": "Hansa company number to refresh (defaults to HANSA_COMPANY_NO env var). Pass '3', '4', '5', or '6' for specific divisions."
+          }
+        },
+        "type": "object",
+        "required": [
+          "date_from",
+          "date_to"
+        ],
+        "title": "TransactionRefreshRequest"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://hansa-analytics-api.onrender.com",
+      "description": "Production API"
+    },
+    {
+      "url": "http://127.0.0.1:8000",
+      "description": "Local development"
+    }
+  ]
+}
